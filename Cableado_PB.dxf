@@ -179,6 +179,10 @@ $MEASUREMENT
  70
 0
   9
+$REGENMODE
+ 70
+1
+  9
 $PSLTSCALE
  70
 1
@@ -4086,6 +4090,8 @@ LINE
 AcDbEntity
   8
 0
+ 62
+110
 100
 AcDbLine
  10
