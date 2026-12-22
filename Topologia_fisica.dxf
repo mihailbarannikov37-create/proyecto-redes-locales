@@ -21,7 +21,7 @@ $EXTMIN
   9
 $EXTMAX
  10
-40.45
+40.9
  20
 15.0
  30
@@ -186,6 +186,16 @@ $REGENMODE
 $PSLTSCALE
  70
 1
+  9
+$VIEWCTR
+ 10
+14.225000000000001
+ 20
+1.0
+  9
+$VIEWSIZE
+ 40
+36.059375
   9
 $DIMASZ
  40
@@ -449,7 +459,7 @@ $DIMJOGANG
   9
 $HANDSEED
   5
-1189
+118A
   0
 ENDSEC
   0
@@ -1663,7 +1673,7 @@ AcDbText
  40
 0.35
   1
-R1 Router - entradafibra ISP
+R1 Router - entrada fibra ISP
   7
 Standard
 100
@@ -1715,7 +1725,7 @@ AcDbText
  40
 0.35
   1
-Libre 4U (amplicacion)
+Libre 4U (ampliacion)
   7
 Standard
 100
@@ -2205,7 +2215,7 @@ AcDbText
  40
 0.35
   1
-Libre 4U (amplicacion)
+Libre 4U (ampliacion)
   7
 Standard
 100
@@ -2403,7 +2413,7 @@ AcDbText
  40
 0.35
   1
-Fibra ISP (acomitida)
+Fibra ISP (acometida)
   7
 Standard
 100
@@ -2455,7 +2465,7 @@ AcDbText
  40
 0.35
   1
-por patillo, ~10 m
+por patinillo, ~10 m
   7
 Standard
 100
@@ -2675,7 +2685,7 @@ AcDbText
  40
 0.5
   1
-Topologia fisica - RACKs PB yP1
+Topologia fisica - RACKs PB y P1
   7
 Standard
 100
@@ -2701,7 +2711,7 @@ AcDbText
  40
 0.35
   1
-Esquemq sin escala (1U = 1 unidad de RACK)
+Esquema sin escala (1U = 1 unidad de RACK)
   7
 Standard
 100
