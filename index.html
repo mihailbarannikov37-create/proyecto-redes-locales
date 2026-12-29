@@ -1,0 +1,378 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cableado estructurado y red local para una oficina de dos plantas</title>
+<meta name="description" content="Proyecto de 1.º SMR: análisis de requerimientos, topologías lógica y física, planos de dimensiones, rosetas y cableado, e informe de elementos estructurales.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600&family=IBM+Plex+Mono:wght@500&family=Source+Sans+3:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+<style>
+:root{
+  --vellum:#EDF0EF; --paper:#FFFFFF; --ink:#1E2D36; --muted:#4F606A; --rule:#B3BFC5;
+  --lszh:#2A7548; --lszh-dark:#1D5634;
+  --v10:#2B66AD; --v20:#A8680C; --v30:#6A4C9C; --v40:#A93535;
+  color-scheme:light;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:24px}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+body{margin:0;background:var(--vellum);color:var(--ink);
+  font:400 1.0625rem/1.65 "Source Sans 3","Segoe UI",system-ui,-apple-system,sans-serif}
+code,.cod{font-family:"IBM Plex Mono",ui-monospace,Consolas,monospace;font-size:.92em}
+a{color:var(--lszh-dark);text-underline-offset:3px}
+a:hover{color:var(--ink)}
+a:focus-visible{outline:3px solid var(--v10);outline-offset:2px;border-radius:2px}
+h1,h2,h3{font-family:"Barlow Condensed","Arial Narrow",system-ui,sans-serif;font-weight:600;line-height:1.1;margin:0}
+.wrap{max-width:1240px;margin:0 auto;padding:0 24px}
+
+/* cajetín: la cabecera imita el cuadro de rotulación de los planos */
+.cajetin{margin:32px 0 28px;border:2px solid var(--ink);background:var(--paper);
+  display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr)}
+.cajetin h1{font-size:clamp(2.1rem,4.6vw,3.6rem);padding:28px 30px;border-right:2px solid var(--ink);
+  letter-spacing:.005em;align-self:center}
+.cajetin dl{margin:0;display:grid;grid-template-columns:1fr 1fr}
+.cajetin dl div{padding:12px 16px;border-bottom:1px solid var(--rule);border-right:1px solid var(--rule)}
+.cajetin dl div:nth-child(2n){border-right:0}
+.cajetin dl div:nth-last-child(-n+2){border-bottom:0}
+.cajetin dt{font-size:.82rem;color:var(--muted)}
+.cajetin dd{margin:0;font-weight:600}
+.cajetin dd a{font-weight:600}
+
+.shell{display:grid;grid-template-columns:220px minmax(0,1fr);gap:56px;align-items:start}
+.indice{position:sticky;top:24px;font-size:.98rem}
+.indice h2{font-size:1.15rem;margin-bottom:10px}
+.indice ol{margin:0;padding:0;list-style:none;border-left:3px solid var(--rule)}
+.indice li a{display:flex;gap:.4em;padding:6px 0 6px 14px;margin-left:-3px;border-left:3px solid transparent;text-decoration:none;color:var(--ink)}
+.indice li a:hover{background:var(--paper)}
+.indice li a[aria-current="true"]{border-left-color:var(--lszh);font-weight:600}
+.indice .n{flex:0 0 1.4em;color:var(--muted)}
+
+main{min-width:0}
+section{padding:8px 0 40px;border-top:2px solid var(--ink);margin-bottom:24px}
+section>h2{font-size:clamp(1.8rem,3vw,2.4rem);padding-top:18px;margin-bottom:6px}
+section>h2 .n{color:var(--lszh);margin-right:.35em}
+h3{font-size:1.35rem;margin:28px 0 8px}
+p,ul,ol{max-width:72ch}
+section>p.lead{font-size:1.15rem;margin:.4em 0 1em}
+
+table{border-collapse:collapse;width:100%;background:var(--paper);border:1px solid var(--rule);font-size:.98rem;margin:12px 0 20px}
+caption{text-align:left;font-weight:600;padding:0 0 6px;font-size:1rem;caption-side:top}
+th,td{padding:8px 12px;border-bottom:1px solid var(--rule);text-align:left;vertical-align:top}
+thead th{background:#E3E8E6;border-bottom:2px solid var(--ink);font-weight:600}
+tbody tr:last-child td,tbody tr:last-child th{border-bottom:0}
+td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
+tfoot td,tfoot th{font-weight:600;border-top:2px solid var(--ink)}
+.tabla-scroll{overflow-x:auto}
+.ficha th{width:30%;font-weight:600;background:#F5F7F6}
+
+.vlan{display:inline-block;min-width:2.6em;text-align:center;padding:1px 8px;border-radius:3px;border:2px solid currentColor;font-weight:700;background:var(--paper)}
+.v10{color:var(--v10)}.v20{color:var(--v20)}.v30{color:var(--v30)}.v40{color:var(--v40)}
+
+ul.archivos{list-style:none;margin:14px 0 22px;padding:0;display:flex;flex-wrap:wrap;gap:8px;max-width:none}
+ul.archivos a{display:inline-block;padding:5px 12px;border:1px solid var(--ink);background:var(--paper);text-decoration:none;font-weight:600;font-size:.95rem}
+ul.archivos a:hover{background:var(--lszh);color:#fff;border-color:var(--lszh)}
+
+figure{margin:0}
+figure.hoja{background:var(--paper);border:1px solid var(--rule);padding:12px;margin:14px 0 24px}
+figure.hoja img{display:block;width:100%;height:auto}
+figcaption{font-size:.92rem;color:var(--muted);padding-top:8px}
+.par{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+.par figure.hoja{margin:14px 0 8px}
+.pruebas{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:20px;margin-top:14px}
+.pruebas figure{background:var(--paper);border:1px solid var(--rule);padding:10px}
+.pruebas img{display:block;width:100%;height:auto;aspect-ratio:16/10;object-fit:contain;background:#fff;border:1px solid var(--rule)}
+
+.nota{border-left:4px solid var(--lszh);background:var(--paper);padding:10px 16px;margin:16px 0;max-width:72ch}
+footer{border-top:2px solid var(--ink);margin:16px 0 48px;padding-top:16px;color:var(--muted);font-size:.95rem}
+
+@media (max-width:1000px){
+  .shell{grid-template-columns:1fr;gap:16px}
+  .indice{position:static}
+  .indice ol{display:grid;grid-template-columns:repeat(2,1fr);border-left:0;gap:0 16px}
+  .indice li a{border-left:3px solid var(--rule);margin-left:0}
+}
+@media (max-width:760px){
+  .cajetin{grid-template-columns:1fr}
+  .cajetin h1{border-right:0;border-bottom:2px solid var(--ink);padding:20px}
+  .par{grid-template-columns:1fr}
+  .wrap{padding:0 14px}
+  .indice ol{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header class="cajetin">
+  <h1>Cableado estructurado y red local para una oficina de dos plantas</h1>
+  <dl>
+    <div><dt>Alumno</dt><dd>Mikhail Barannikov</dd></div>
+    <div><dt>Ciclo</dt><dd>1.º SMR</dd></div>
+    <div><dt>Fecha</dt><dd>Diciembre de 2026</dd></div>
+    <div><dt>Repositorio</dt><dd><a href="https://github.com/mihailbarannikov37-create/proyecto-redes-locales">GitHub</a></dd></div>
+  </dl>
+</header>
+
+<div class="shell">
+<nav class="indice" aria-label="Entregables">
+  <h2>Entregables</h2>
+  <ol>
+    <li><a href="#analisis"><span class="n">1</span>Análisis de requerimientos</a></li>
+    <li><a href="#logica"><span class="n">2</span>Topología lógica</a></li>
+    <li><a href="#fisica"><span class="n">3</span>Topología física</a></li>
+    <li><a href="#dimensiones"><span class="n">4</span>Plano de dimensiones</a></li>
+    <li><a href="#rosetas"><span class="n">5</span>Plano de rosetas</a></li>
+    <li><a href="#cableado"><span class="n">6</span>Plano de cableado</a></li>
+    <li><a href="#informe"><span class="n">7</span>Informe de elementos estructurales</a></li>
+    <li><a href="#enlace"><span class="n">8</span>Enlace y documentos</a></li>
+  </ol>
+</nav>
+
+<main>
+
+<section aria-labelledby="t-resumen" id="resumen" style="border-top:0">
+  <h2 id="t-resumen" style="padding-top:0">Resumen del proyecto</h2>
+  <p class="lead">Instalación de cableado estructurado y red local para una oficina de dos plantas con 20 puestos de trabajo: diseño, simulación de la red y documentación completa.</p>
+  <table class="ficha">
+    <tbody>
+      <tr><th scope="row">Edificio</th><td>2 plantas de 15 × 10 m (300 m² en total)</td></tr>
+      <tr><th scope="row">Puestos de trabajo</th><td>20: 6 en planta baja y 14 en planta primera</td></tr>
+      <tr><th scope="row">Rosetas RJ-45</th><td>49: 17 en planta baja y 32 en planta primera</td></tr>
+      <tr><th scope="row">Cable horizontal</th><td>Cat6 UTP LSZH: 965,00 m, 1.061,50 m con reserva del 10 % (4 bobinas de 305 m)</td></tr>
+      <tr><th scope="row">Cable troncal</th><td>Cat6A LSZH de 15 m entre los dos armarios, por el patinillo</td></tr>
+      <tr><th scope="row">Armarios y paneles</th><td>2 racks de 12U y 3 paneles de parcheo de 24 puertos</td></tr>
+      <tr><th scope="row">Bandeja</th><td>Rejilla de 100 × 60 mm, 65,25 m</td></tr>
+      <tr><th scope="row">Presupuesto</th><td>5.187,88 € sin IVA (6.277,34 € con IVA). Es parcial: faltan cinco precios.</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<section aria-labelledby="t-analisis" id="analisis">
+  <h2 id="t-analisis"><span class="n">1</span>Análisis de requerimientos</h2>
+  <p class="lead">Recoge el edificio, los usuarios y el equipamiento, y los requerimientos funcionales, técnicos, de calidad y seguridad.</p>
+  <div class="tabla-scroll"><table>
+    <caption>Usuarios y equipamiento</caption>
+    <thead><tr><th>Elemento</th><th class="num">Planta baja</th><th class="num">Planta primera</th><th class="num">Total</th></tr></thead>
+    <tbody>
+      <tr><td>Puestos de trabajo</td><td class="num">6</td><td class="num">14</td><td class="num">20</td></tr>
+      <tr><td>Impresoras de red</td><td class="num">1</td><td class="num">1</td><td class="num">2</td></tr>
+      <tr><td>Puntos de acceso Wi-Fi</td><td class="num">2</td><td class="num">2</td><td class="num">4</td></tr>
+      <tr><td>Cámaras IP</td><td class="num">1</td><td class="num">1</td><td class="num">2</td></tr>
+      <tr><td>Servidor / NAS</td><td class="num">1</td><td class="num">0</td><td class="num">1</td></tr>
+    </tbody>
+    <tfoot><tr><td>Rosetas RJ-45 (2 por puesto y 1 por equipo)</td><td class="num">17</td><td class="num">32</td><td class="num">49</td></tr></tfoot>
+  </table></div>
+  <ul>
+    <li>Topología en estrella con un armario en cada planta y red segmentada en cuatro VLAN.</li>
+    <li>Cable UTP Cat6 LSZH con enlaces permanentes de 90 m como máximo.</li>
+    <li>Reserva de puertos y espacio del 20 al 30 % para ampliaciones.</li>
+    <li>Normativa: ISO/IEC 11801, ANSI/TIA-568, UNE-EN 50173 y UNE-EN 50174.</li>
+  </ul>
+  <ul class="archivos">
+    <li><a href="An%C3%A1lisis%20de%20requerimientos.docx">Análisis de requerimientos (Word)</a></li>
+  </ul>
+</section>
+
+<section aria-labelledby="t-logica" id="logica">
+  <h2 id="t-logica"><span class="n">2</span>Topología lógica</h2>
+  <p class="lead">Red simulada en Cisco Packet Tracer: un router con subinterfaces (router on a stick), DHCP, NAT y listas de control de acceso, verificada con pings.</p>
+  <figure class="hoja"><a href="img/01_topologia_logica.png" target="_blank" rel="noopener"><img src="img/01_topologia_logica.png" alt="Esquema de la topología lógica en Cisco Packet Tracer" width="1920" height="1039" loading="lazy"></a><figcaption>Topología lógica en Cisco Packet Tracer: dos plantas, R1, R-ISP, servidor de Internet, cámaras, NAS y cuatro puntos Wi-Fi</figcaption></figure>
+
+  <div class="tabla-scroll"><table>
+    <caption>Direccionamiento y VLAN</caption>
+    <thead><tr><th>VLAN</th><th>Nombre</th><th>Subred</th><th>Puerta de enlace</th><th>DHCP</th><th>Dispositivos</th></tr></thead>
+    <tbody>
+      <tr><td><span class="vlan v10">10</span></td><td>Empleados</td><td class="cod">192.168.10.0/24</td><td class="cod">192.168.10.1</td><td class="cod">.100 – .200</td><td>20 PC, 2 impresoras y 2 puntos Wi-Fi corporativos</td></tr>
+      <tr><td><span class="vlan v20">20</span></td><td>Invitados</td><td class="cod">192.168.20.0/24</td><td class="cod">192.168.20.1</td><td class="cod">.100 – .200</td><td>Visitantes y 2 puntos Wi-Fi de invitados</td></tr>
+      <tr><td><span class="vlan v30">30</span></td><td>Servidores</td><td class="cod">192.168.30.0/24</td><td class="cod">192.168.30.1</td><td>No</td><td>NAS (<span class="cod">192.168.30.2</span>)</td></tr>
+      <tr><td><span class="vlan v40">40</span></td><td>Videovigilancia</td><td class="cod">192.168.40.0/24</td><td class="cod">192.168.40.1</td><td>No</td><td>Cámaras (<span class="cod">192.168.40.2</span> y <span class="cod">.3</span>)</td></tr>
+    </tbody>
+  </table></div>
+  <ul>
+    <li><strong>Salida a Internet:</strong> R1 (<span class="cod">Gi0/0/2</span>, <span class="cod">203.0.113.2/30</span>) se conecta con R-ISP (<span class="cod">203.0.113.1/30</span>), que da acceso al servidor <span class="cod">198.51.100.10</span>. R1 usa ruta por defecto y NAT con sobrecarga.</li>
+    <li><strong>Wi-Fi:</strong> en cada planta un punto para empleados (SSID Empleados, WPA2-PSK, VLAN 10) y otro para invitados (SSID Invitados, abierto, VLAN 20).</li>
+    <li><strong>Conmutadores:</strong> puertos Fa0/1 a Fa0/5 en VLAN 10; NAS, cámara y punto de invitados en VLAN 30, 40 y 20; puertos sin uso apagados; enlaces troncales entre R1 y los dos conmutadores.</li>
+  </ul>
+
+  <div class="tabla-scroll"><table>
+    <caption>Política de acceso y pruebas realizadas</caption>
+    <thead><tr><th>Origen</th><th>Prueba</th><th>Resultado</th></tr></thead>
+    <tbody>
+      <tr><td>Invitado (VLAN 20)</td><td><code>ping 198.51.100.10</code></td><td>Responde: tiene Internet</td></tr>
+      <tr><td>Invitado (VLAN 20)</td><td><code>ping 192.168.30.2</code> y <code>ping 192.168.40.2</code></td><td>Bloqueado por la lista <code>INVITADOS_IN</code></td></tr>
+      <tr><td>Invitado (VLAN 20)</td><td><code>ping 192.168.10.1</code></td><td>Bloqueado: la red de empleados no es accesible</td></tr>
+      <tr><td>Empleado (PC1-PB)</td><td><code>ping 192.168.30.2</code> y <code>ping 192.168.40.2</code></td><td>Responde: acceso a servidores y cámaras</td></tr>
+      <tr><td>Cámaras (VLAN 40)</td><td>Tráfico saliente</td><td>Solo a servidores y respuestas a ping (<code>CAMARAS_IN</code>)</td></tr>
+    </tbody>
+  </table></div>
+
+  <h3>Capturas de verificación</h3>
+  <div class="pruebas">
+<figure><a href="img/02_pings_empleados_e_invitado.png" target="_blank" rel="noopener"><img src="img/02_pings_empleados_e_invitado.png" alt="Empleados e invitado: ipconfig y pings de los tres portátiles" width="1916" height="1041" loading="lazy"></a><figcaption>Empleados e invitado: <code>ipconfig</code> y pings de los tres portátiles</figcaption></figure>
+<figure><a href="img/03_invitado_p1_pings_y_acl.png" target="_blank" rel="noopener"><img src="img/03_invitado_p1_pings_y_acl.png" alt="Invitado en planta primera: Internet responde; servidores, cámaras y empleados quedan bloqueados" width="1920" height="1041" loading="lazy"></a><figcaption>Invitado en planta primera: Internet responde; servidores, cámaras y empleados quedan bloqueados</figcaption></figure>
+<figure><a href="img/04_invitado_p1_dhcp_renovacion.png" target="_blank" rel="noopener"><img src="img/04_invitado_p1_dhcp_renovacion.png" alt="Invitado: renovación DHCP, dirección 192.168.20.100" width="1920" height="1037" loading="lazy"></a><figcaption>Invitado: renovación DHCP, dirección 192.168.20.100</figcaption></figure>
+<figure><a href="img/12_pc1_p1_ping.png" target="_blank" rel="noopener"><img src="img/12_pc1_p1_ping.png" alt="Pings desde el PC1 de planta primera" width="1920" height="1039" loading="lazy"></a><figcaption>Pings desde el PC1 de planta primera</figcaption></figure>
+<figure><a href="img/05_wifi_empleados_config.png" target="_blank" rel="noopener"><img src="img/05_wifi_empleados_config.png" alt="Punto Wi-Fi de empleados: SSID Empleados, WPA2-PSK, AES" width="1918" height="1040" loading="lazy"></a><figcaption>Punto Wi-Fi de empleados: SSID Empleados, WPA2-PSK, AES</figcaption></figure>
+<figure><a href="img/06_wifi_invitados_config.png" target="_blank" rel="noopener"><img src="img/06_wifi_invitados_config.png" alt="Puntos Wi-Fi de invitados: SSID Invitados, sin contraseña" width="1920" height="1036" loading="lazy"></a><figcaption>Puntos Wi-Fi de invitados: SSID Invitados, sin contraseña</figcaption></figure>
+<figure><a href="img/07_acl_camaras_y_r1.png" target="_blank" rel="noopener"><img src="img/07_acl_camaras_y_r1.png" alt="ACL de cámaras: pings desde PC1-PB y show access-lists en R1" width="1918" height="1036" loading="lazy"></a><figcaption>ACL de cámaras: pings desde PC1-PB y <code>show access-lists</code> en R1</figcaption></figure>
+<figure><a href="img/11_r1_running_config.png" target="_blank" rel="noopener"><img src="img/11_r1_running_config.png" alt="R1: configuración en ejecución" width="1916" height="1044" loading="lazy"></a><figcaption>R1: configuración en ejecución</figcaption></figure>
+<figure><a href="img/09_r1_ip_interface.png" target="_blank" rel="noopener"><img src="img/09_r1_ip_interface.png" alt="R1: show ip interface brief" width="1920" height="1043" loading="lazy"></a><figcaption>R1: <code>show ip interface brief</code></figcaption></figure>
+<figure><a href="img/10_risp_ip_interface.png" target="_blank" rel="noopener"><img src="img/10_risp_ip_interface.png" alt="R-ISP: show ip interface brief" width="1920" height="1039" loading="lazy"></a><figcaption>R-ISP: <code>show ip interface brief</code></figcaption></figure>
+<figure><a href="img/08_switches_vlan_e_interfaces.png" target="_blank" rel="noopener"><img src="img/08_switches_vlan_e_interfaces.png" alt="Conmutadores: VLAN 20 en Fa0/8 (SW-PB) y Fa0/6 (SW-P1)" width="1920" height="1038" loading="lazy"></a><figcaption>Conmutadores: VLAN 20 en Fa0/8 (SW-PB) y Fa0/6 (SW-P1)</figcaption></figure>
+<figure><a href="img/13_swpb_interfaces_status.png" target="_blank" rel="noopener"><img src="img/13_swpb_interfaces_status.png" alt="SW-PB: show interfaces status" width="833" height="793" loading="lazy"></a><figcaption>SW-PB: <code>show interfaces status</code></figcaption></figure>
+<figure><a href="img/14_swp1_interfaces_status.png" target="_blank" rel="noopener"><img src="img/14_swp1_interfaces_status.png" alt="SW-P1: show interfaces status" width="833" height="790" loading="lazy"></a><figcaption>SW-P1: <code>show interfaces status</code></figcaption></figure>
+  </div>
+  <ul class="archivos">
+    <li><a href="proect.pkt">Simulación de Packet Tracer (proect.pkt)</a></li>
+    <li><a href="Plan%20de%20direccionamiento%20y%20VLAN.xlsx">Tablas de direccionamiento (Excel)</a></li>
+  </ul>
+</section>
+
+<section aria-labelledby="t-fisica" id="fisica">
+  <h2 id="t-fisica"><span class="n">3</span>Topología física</h2>
+  <p class="lead">Distribución de los dos armarios de 12U, los paneles de parcheo y los enlaces entre ellos.</p>
+  <figure class="hoja"><a href="img/planos/03_topologia_fisica.png" target="_blank" rel="noopener"><img src="img/planos/03_topologia_fisica.png" alt="Esquema de la topología física de los dos racks" width="1624" height="899" loading="lazy"></a><figcaption>Topología física: rack de planta baja (panel PP1, conmutador SW-PB de 24 puertos PoE, router R1) y rack de planta primera (paneles PP2 y PP3, conmutador SW-P1 de 48 puertos PoE) unidos por cable Cat6A</figcaption></figure>
+  <ul>
+    <li>La fibra del operador llega solo hasta el router R1, en el rack de planta baja.</li>
+    <li>Los dos conmutadores se unen con un cable Cat6A de 15 m por el patinillo (10 Gbps, troncal 802.1Q).</li>
+    <li>Quedan 5U libres en cada rack (42 %) y reserva de puertos del 29 % en planta baja y del 33 % en planta primera.</li>
+  </ul>
+  <ul class="archivos">
+    <li><a href="Topologia_fisica.pdf">Topología física (PDF)</a></li>
+    <li><a href="Topologia_fisica.dxf">Topología física (DXF)</a></li>
+  </ul>
+</section>
+
+<section aria-labelledby="t-dim" id="dimensiones">
+  <h2 id="t-dim"><span class="n">4</span>Plano de dimensiones</h2>
+  <p class="lead">Distribución de cada planta (150 m²) con las dimensiones de las estancias y la sala de comunicaciones.</p>
+  <div class="par">
+    <figure class="hoja"><a href="img/planos/04_dimensiones_pb.png" target="_blank" rel="noopener"><img src="img/planos/04_dimensiones_pb.png" alt="Plano de dimensiones de la planta baja" width="1376" height="1249" loading="lazy"></a><figcaption>Planta baja</figcaption></figure>
+    <figure class="hoja"><a href="img/planos/05_dimensiones_p1.png" target="_blank" rel="noopener"><img src="img/planos/05_dimensiones_p1.png" alt="Plano de dimensiones de la planta primera" width="1376" height="1249" loading="lazy"></a><figcaption>Planta primera</figcaption></figure>
+  </div>
+  <ul class="archivos">
+    <li><a href="Plano_dimensiones_PB.pdf">Planta baja (PDF)</a></li>
+    <li><a href="Plano_dimensiones_P1.pdf">Planta primera (PDF)</a></li>
+    <li><a href="Plano_PB.dxf">Planta baja (DXF)</a></li>
+    <li><a href="Plano_P1.dxf">Planta primera (DXF)</a></li>
+  </ul>
+</section>
+
+<section aria-labelledby="t-ros" id="rosetas">
+  <h2 id="t-ros"><span class="n">5</span>Plano de rosetas</h2>
+  <p class="lead">49 rosetas con código único: 17 en planta baja y 32 en planta primera.</p>
+  <div class="par">
+    <figure class="hoja"><a href="img/planos/06_rosetas_pb.png" target="_blank" rel="noopener"><img src="img/planos/06_rosetas_pb.png" alt="Plano de rosetas de la planta baja" width="1376" height="1249" loading="lazy"></a><figcaption>Planta baja: 17 rosetas</figcaption></figure>
+    <figure class="hoja"><a href="img/planos/07_rosetas_p1.png" target="_blank" rel="noopener"><img src="img/planos/07_rosetas_p1.png" alt="Plano de rosetas de la planta primera" width="1376" height="1249" loading="lazy"></a><figcaption>Planta primera: 32 rosetas</figcaption></figure>
+  </div>
+  <p>Cada puesto tiene dos tomas (<span class="cod">PB-01 A/B</span>, <span class="cod">P1-12 A/B</span>). Los equipos usan una toma con el nombre del equipo: <span class="cod">IMP</span> impresora, <span class="cod">APE</span> Wi-Fi de empleados, <span class="cod">API</span> Wi-Fi de invitados, <span class="cod">CAM</span> cámara y <span class="cod">NAS</span> servidor.</p>
+  <ul class="archivos">
+    <li><a href="Rosetas_PB.pdf">Planta baja (PDF)</a></li>
+    <li><a href="Rosetas_P1.pdf">Planta primera (PDF)</a></li>
+    <li><a href="Rosetas_PB.dxf">Planta baja (DXF)</a></li>
+    <li><a href="Rosetas_P1.dxf">Planta primera (DXF)</a></li>
+  </ul>
+</section>
+
+<section aria-labelledby="t-cab" id="cableado">
+  <h2 id="t-cab"><span class="n">6</span>Plano de cableado</h2>
+  <p class="lead">Recorrido de la bandeja de rejilla en el falso techo desde el rack hasta cada roseta.</p>
+  <div class="par">
+    <figure class="hoja"><a href="img/planos/08_cableado_pb.png" target="_blank" rel="noopener"><img src="img/planos/08_cableado_pb.png" alt="Plano de cableado de la planta baja" width="1376" height="1249" loading="lazy"></a><figcaption>Planta baja</figcaption></figure>
+    <figure class="hoja"><a href="img/planos/09_cableado_p1.png" target="_blank" rel="noopener"><img src="img/planos/09_cableado_p1.png" alt="Plano de cableado de la planta primera" width="1376" height="1249" loading="lazy"></a><figcaption>Planta primera</figcaption></figure>
+  </div>
+  <ul>
+    <li>Azul: bandeja de rejilla. Verde: bajante a la roseta. Rojo: subida o bajada entre plantas por el patinillo.</li>
+    <li>La línea más larga mide 28,35 m, muy por debajo del límite de 90 m.</li>
+  </ul>
+  <ul class="archivos">
+    <li><a href="Cableado_PB.pdf">Planta baja (PDF)</a></li>
+    <li><a href="Cableado_P1.pdf">Planta primera (PDF)</a></li>
+    <li><a href="Cableado_PB.dxf">Planta baja (DXF)</a></li>
+    <li><a href="Cableado_P1.dxf">Planta primera (DXF)</a></li>
+  </ul>
+</section>
+
+<section aria-labelledby="t-inf" id="informe">
+  <h2 id="t-inf"><span class="n">7</span>Informe de elementos estructurales</h2>
+  <p class="lead">Describe racks, paneles, rosetas, cableado, canalizaciones, etiquetado, pruebas y presupuesto.</p>
+  <div class="tabla-scroll"><table>
+    <caption>Metraje de cable Cat6 LSZH</caption>
+    <thead><tr><th></th><th class="num">Planta baja</th><th class="num">Planta primera</th><th class="num">Total</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">Líneas</th><td class="num">17</td><td class="num">32</td><td class="num">49</td></tr>
+      <tr><th scope="row">Cable sin reserva (m)</th><td class="num">362,90</td><td class="num">602,10</td><td class="num">965,00</td></tr>
+      <tr><th scope="row">Con reserva del 10 % (m)</th><td class="num">399,19</td><td class="num">662,31</td><td class="num">1.061,50</td></tr>
+      <tr><th scope="row">Bandeja (m)</th><td class="num">28,10</td><td class="num">37,15</td><td class="num">65,25</td></tr>
+    </tbody>
+  </table></div>
+  <div class="tabla-scroll"><table>
+    <caption>Presupuesto por capítulos</caption>
+    <thead><tr><th>Capítulo</th><th class="num">Importe sin IVA (€)</th></tr></thead>
+    <tbody>
+      <tr><td>1. Cableado</td><td class="num">702,61</td></tr>
+      <tr><td>2. Tomas de usuario</td><td class="num">170,38</td></tr>
+      <tr><td>3. Armarios y paneles</td><td class="num">682,34</td></tr>
+      <tr><td>4. Latiguillos</td><td class="num">368,94</td></tr>
+      <tr><td>5. Canalización</td><td class="num">298,58</td></tr>
+      <tr><td>6. Mano de obra y servicios</td><td class="num">2.965,03</td></tr>
+    </tbody>
+    <tfoot>
+      <tr><td>Subtotal</td><td class="num">5.187,88</td></tr>
+      <tr><td>IVA (21 %)</td><td class="num">1.089,46</td></tr>
+      <tr><td>Total con IVA</td><td class="num">6.277,34</td></tr>
+    </tfoot>
+  </table></div>
+  <p class="nota">El presupuesto es parcial: faltan los precios de los clips, las curvas y las derivaciones de la bandeja, del kit de puesta a tierra y del material auxiliar. No incluye router ni conmutadores. Los precios de los materiales son de tiendas consultadas el 26 de diciembre de 2026; cada producto y su enlace están en la hoja Presupuesto del Excel.</p>
+  <ul class="archivos">
+    <li><a href="Informe%20de%20elementos%20estructurales.docx">Informe (Word)</a></li>
+    <li><a href="Plan%20de%20direccionamiento%20y%20VLAN.xlsx">Metraje y presupuesto (Excel)</a></li>
+  </ul>
+</section>
+
+<section aria-labelledby="t-enl" id="enlace">
+  <h2 id="t-enl"><span class="n">8</span>Enlace y documentos</h2>
+  <p class="lead">Esta página aloja el proyecto. Todos los archivos están en el repositorio de GitHub.</p>
+  <div class="tabla-scroll"><table>
+    <thead><tr><th>Documento</th><th>Archivos</th></tr></thead>
+    <tbody>
+      <tr><td>Análisis de requerimientos</td><td><a href="An%C3%A1lisis%20de%20requerimientos.docx">Word</a></td></tr>
+      <tr><td>Topología lógica</td><td><a href="proect.pkt">Packet Tracer</a>, <a href="img/01_topologia_logica.png">imagen</a></td></tr>
+      <tr><td>Topología física</td><td><a href="Topologia_fisica.pdf">PDF</a>, <a href="Topologia_fisica.dxf">DXF</a></td></tr>
+      <tr><td>Plano de dimensiones</td><td><a href="Plano_dimensiones_PB.pdf">PB (PDF)</a>, <a href="Plano_dimensiones_P1.pdf">P1 (PDF)</a>, <a href="Plano_PB.dxf">PB (DXF)</a>, <a href="Plano_P1.dxf">P1 (DXF)</a></td></tr>
+      <tr><td>Plano de rosetas</td><td><a href="Rosetas_PB.pdf">PB (PDF)</a>, <a href="Rosetas_P1.pdf">P1 (PDF)</a>, <a href="Rosetas_PB.dxf">PB (DXF)</a>, <a href="Rosetas_P1.dxf">P1 (DXF)</a></td></tr>
+      <tr><td>Plano de cableado</td><td><a href="Cableado_PB.pdf">PB (PDF)</a>, <a href="Cableado_P1.pdf">P1 (PDF)</a>, <a href="Cableado_PB.dxf">PB (DXF)</a>, <a href="Cableado_P1.dxf">P1 (DXF)</a></td></tr>
+      <tr><td>Informe de elementos estructurales</td><td><a href="Informe%20de%20elementos%20estructurales.docx">Word</a></td></tr>
+      <tr><td>Tablas del proyecto</td><td><a href="Plan%20de%20direccionamiento%20y%20VLAN.xlsx">Excel</a> (direccionamiento, política de acceso, metraje y presupuesto)</td></tr>
+    </tbody>
+  </table></div>
+  <p><a href="https://github.com/mihailbarannikov37-create/proyecto-redes-locales">Abrir el repositorio en GitHub</a></p>
+</section>
+
+</main>
+</div>
+
+<footer>
+  Proyecto de 1.º SMR. Herramientas: Cisco Packet Tracer, CADCraft y GitHub.
+</footer>
+</div>
+
+<script>
+(function(){
+  var links=[].slice.call(document.querySelectorAll('.indice a'));
+  if(!('IntersectionObserver' in window)) return;
+  var obs=new IntersectionObserver(function(entries){
+    entries.forEach(function(e){
+      if(!e.isIntersecting) return;
+      links.forEach(function(l){ l.removeAttribute('aria-current'); });
+      var a=document.querySelector('.indice a[href="#'+e.target.id+'"]');
+      if(a) a.setAttribute('aria-current','true');
+    });
+  },{rootMargin:'-15% 0px -75% 0px'});
+  document.querySelectorAll('main section[id]').forEach(function(s){ obs.observe(s); });
+})();
+</script>
+</body>
+</html>
