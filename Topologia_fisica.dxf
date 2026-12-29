@@ -2137,7 +2137,7 @@ AcDbText
  40
 0.35
   1
-SW-P1 48p Poe + SFP+
+SW-P1 48p PoE + SFP+
   7
 Standard
 100
@@ -2431,7 +2431,7 @@ AcDbEntity
 100
 AcDbText
  10
-10.5
+10.1
  20
 10.0
  30
@@ -2439,7 +2439,7 @@ AcDbText
  40
 0.35
   1
-Troncal: Cat6A UTP LSZH 10 Gbps
+Troncal: Cat6A S/FTP LSZH 10 Gbps
   7
 Standard
 100
